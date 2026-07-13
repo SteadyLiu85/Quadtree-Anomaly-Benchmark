@@ -1,0 +1,56 @@
+experiment:
+  name: quadtree_ad_mvtec_like_example
+  output_dir: outputs/mvtec_like_example
+  seed: 42
+  device: null
+
+data:
+  root: D:/path/to/mvtec_like_dataset_root
+  source_type: mvtec_dir
+  category: example_category
+  image_size: 512
+  batch_size: 4
+  eval_batch_size: 1
+  num_workers: 0
+
+backbone:
+  name: resnet50
+  pretrained: true
+  feature_layers: [layer2, layer3, layer4]
+  add_root_layer: true
+  root_max_size: 8
+  root_name: root
+
+sampling:
+  type: density_aware_lsh
+  num_tables: 6
+  num_rff: 64
+  sigma: 1.0
+  candidate_budget_per_image:
+    layer2: 512
+    layer3: 256
+    layer4: 128
+    root: 64
+  bank_size_per_layer:
+    layer2: 12000
+    layer3: 8000
+    layer4: 4000
+    root: 2000
+  stats_budget_per_batch:
+    layer2: 4096
+    layer3: 2048
+    layer4: 1024
+    root: 512
+
+memory:
+  knn_k: 1
+  metric: euclidean
+  query_chunk_size: 8192
+
+inference:
+  gate_alpha: 8.0
+  gate_beta: 1.0
+  gate_strength: 0.75
+  image_score_percentile: 99.5
+  std_factor: 3.0
+  use_pruning: false
